@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Race me on Stampede</title>
+<title>Join me on Stampede</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FFF4DA">
 <link rel="icon" href="/assets/icon.png">
@@ -23,7 +23,10 @@
   .invite { margin: 0 0 24px; font-weight: 700; font-size: 24px; line-height: 1.3; color: var(--brown); overflow-wrap: anywhere; }
   .badge { display: inline-block; margin-bottom: 24px; }
   .badge img { height: 54px; width: auto; }
-  .note { color: var(--muted); font-size: 16px; margin: 0; overflow-wrap: anywhere; }
+  .steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; text-align: left; width: fit-content; max-width: 100%; }
+  .steps li { counter-increment: step; display: flex; align-items: flex-start; gap: 12px; overflow-wrap: anywhere; }
+  .steps li::before { content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brown); color: #fff; font-weight: 700; font-size: 15px; line-height: 26px; text-align: center; }
+  .note { color: var(--muted); font-size: 15px; margin: 0; overflow-wrap: anywhere; }
   footer { text-align: center; padding: 0 20px 28px; font-size: 14px; color: var(--muted); }
   footer a { color: var(--brown); font-weight: 700; text-decoration: none; margin: 0 10px; white-space: nowrap; }
 </style>
@@ -32,9 +35,14 @@
 <main>
   <img class="logo" src="/assets/logo.png" alt="">
   <h1 class="title">STAMPEDE</h1>
-  <p class="invite" id="invite">A friend invited you to race on Stampede</p>
-  <a class="badge" href="https://apps.apple.com/app/id6831755384"><img src="/assets/appstore-badge.svg" alt="Download on the App Store"></a>
-  <p class="note" id="after">After installing, tap this link again, or search for your friend in the app.</p>
+  <p class="invite" id="invite">A friend invited you to compete on Stampede</p>
+  <ol class="steps">
+    <li>Download Stampede from the App Store.</li>
+    <li>Open it and pick a username.</li>
+    <li id="step3">Not asked to add your friend? Come back and tap this link again.</li>
+  </ol>
+  <a class="badge" id="badge" href="https://apps.apple.com/app/id6831755384"><img src="/assets/appstore-badge.svg" alt="Download on the App Store"></a>
+  <p class="note">If iPhone asks to allow a paste, tap Allow. That’s how Stampede finds this invite.</p>
 </main>
 <footer>
   <a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/support/">Support</a>
@@ -44,9 +52,21 @@
   var u = new URLSearchParams(location.search).get("u");
   if (u && u.trim()) {
     u = u.trim().slice(0, 40);
-    document.getElementById("invite").textContent = u + " invited you to race on Stampede";
-    document.getElementById("after").textContent = "After installing, tap this link again, or search for " + u + " in the app.";
+    document.getElementById("invite").textContent = u + " invited you to compete on Stampede";
+    document.getElementById("step3").textContent = "Not asked to add " + u + "? Come back and tap this link again.";
   }
+  // The App Store doesn't tell the app which link someone came from, so tapping the button
+  // copies this invite link; a newly installed Stampede looks for it once. Copying must happen
+  // inside the tap, before the App Store opens, so it's done the old synchronous way.
+  document.getElementById("badge").addEventListener("click", function () {
+    try {
+      var t = document.createElement("textarea");
+      t.value = location.href; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, t.value.length);
+      document.execCommand("copy"); document.body.removeChild(t);
+    } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).catch(function () {});
+  });
 </script>
 </body>
 </html>
